@@ -1,0 +1,141 @@
+<UserControl x:Class="YMM4_ffMosh.Setting.SettingsBase"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:YMM4_ffMosh.Setting"
+             xmlns:c="clr-namespace:YukkuriMovieMaker.Controls;assembly=YukkuriMovieMaker.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0">
+        <StackPanel Margin="5">
+
+            <!-- 入力ファイル -->
+            <Grid Margin="0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="50"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="入力動画" Grid.Column="0" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=InputVideoPath, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <Button Grid.Column="2" Content="参照" Click="SelectInput_Click"/>
+            </Grid>
+
+            <Grid Margin="0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="50"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="出力フォルダ" Grid.Column="0" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=OutputFolder, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <!-- 参照ボタンのClickイベント名も変更します -->
+                <Button Grid.Column="2" Content="参照" Click="SelectOutputFolder_Click"/>
+            </Grid>
+            <TextBlock Text="空欄の場合、入力動画と同じフォルダに出力されます。" Foreground="Gray" Margin="85,-5,0,5" FontSize="11"/>
+
+            <!-- ★追加：出力ファイル名 -->
+            <Grid Margin="0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="ファイル名" Grid.Column="0" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=OutputFileName, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock Text="空欄の場合「Datamosh_現在時刻.mp4」になります。" Foreground="Gray" Margin="85,-5,0,5" FontSize="11"/>
+
+            <!-- (既存の出力ファイルのGrid部分) -->
+
+            <!-- ★追加：Swap用動画 (Swapモードの時だけ表示される) -->
+            <Grid Margin="0,5">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=MoshMode}" Value="{x:Static local:MoshMode.Swap}">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="50"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="Swap元動画" Grid.Column="0" VerticalAlignment="Center" Foreground="HotPink" FontWeight="Bold"/>
+                <TextBox Grid.Column="1" Text="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=SwapVideoPath, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <Button Grid.Column="2" Content="参照" Click="SelectSwap_Click"/>
+            </Grid>
+
+            <!-- ★モッシュ・パラメータのExpanderの中身を以下で上書き -->
+            <Expander Header="モッシュ・パラメータ" IsExpanded="True" Margin="0,10,0,0">
+                <StackPanel Margin="10,5">
+
+                    <!-- アルゴリズム選択 -->
+                    <Grid Margin="0,5">
+                        <Label Content="アルゴリズム" VerticalAlignment="Center"/>
+                        <c:EnumComboBox Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=MoshMode}" EnumType="{x:Type local:MoshMode}" Width="200" HorizontalAlignment="Right"/>
+                    </Grid>
+
+                    <!-- Iフレーム除去 -->
+                    <Grid Margin="0,5">
+                        <Label Content="Iフレームを除去 (トランジション・ドロドロ用)" VerticalAlignment="Center"/>
+                        <c:ToggleSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=IsRemoveIFrames}" HorizontalAlignment="Right"/>
+                    </Grid>
+
+                    <!-- しきい値 (Threshold) -->
+                    <Grid Margin="0,5">
+                        <Label Content="しきい値 (Threshold)" VerticalAlignment="Center"/>
+                        <c:TextBoxSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=Threshold}"
+                               StringFormat="F1" DefaultMin="0.0" DefaultMax="50.0"
+                               Min="0.0" Max="200.0" Width="200" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="数値が大きいほど、大きく動いた部分にだけモッシュがかかります。" Foreground="Gray" Margin="0,0,0,5" FontSize="11"/>
+                    <!-- Hold Frames (ホールド) -->
+                    <Grid Margin="0,5">
+                        <Label Content="Hold Frames (本来の動きを止める)" VerticalAlignment="Center"/>
+                        <c:ToggleSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=IsHoldFrames}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="ONにすると被写体がフリーズし、その状態からモッシュが侵食します。" Foreground="Gray" Margin="0,0,0,5" FontSize="11"/>
+
+                    <!-- 略: 強度 (Intensity) のスライダー (既存のまま) -->
+
+                    <!-- 加速 (Acceleration) -->
+                    <Grid Margin="0,5">
+                        <Label Content="加速 (Acceleration)" VerticalAlignment="Center"/>
+                        <c:TextBoxSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=Acceleration}"
+                               StringFormat="F1" DefaultMin="-10.0" DefaultMax="10.0"
+                               Min="-50.0" Max="50.0" Width="200" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="時間経過とともにモッシュの激しさ(Intensity)を増幅(または減衰)させます。" Foreground="Gray" Margin="0,0,0,5" FontSize="11"/>
+
+                    <!-- ブレンド (Blend) -->
+                    <Grid Margin="0,5">
+                        <Label Content="ブレンド (Blend)" VerticalAlignment="Center"/>
+                        <c:TextBoxSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=Blend}"
+                               StringFormat="F1" Unit="%" DefaultMin="0.0" DefaultMax="100.0"
+                               Min="0.0" Max="100.0" Width="200" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="元の動きとモッシュの動きを混ぜ合わせます。(100%で完全なモッシュ)" Foreground="Gray" Margin="0,0,0,5" FontSize="11"/>
+
+                    <!-- 強度 (Intensity) -->
+                    <Grid Margin="0,5">
+                        <Label Content="モッシュの激しさ (Intensity)" VerticalAlignment="Center"/>
+                        <c:TextBoxSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=Intensity}"
+                               StringFormat="F1" Unit="倍" DefaultMin="1.0" DefaultMax="20.0"
+                               Min="0.0" Max="100.0" Width="200" HorizontalAlignment="Right"/>
+                    </Grid>
+
+                    <!-- 溶け具合 (Smear) -->
+                    <Grid Margin="0,5">
+                        <Label Content="背景の溶けやすさ (Smear)" VerticalAlignment="Center"/>
+                        <c:TextBoxSlider Value="{Binding Source={x:Static local:DatamoshSettings.Default}, Path=SmearProbability}"
+                               StringFormat="F1" Unit="%" DefaultMin="0.0" DefaultMax="100.0"
+                               Min="0.0" Max="100.0" Width="200" HorizontalAlignment="Right"/>
+                    </Grid>
+
+                </StackPanel>
+            </Expander>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

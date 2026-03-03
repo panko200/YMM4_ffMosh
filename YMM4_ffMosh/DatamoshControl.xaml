@@ -1,0 +1,41 @@
+<UserControl x:Class="YMM4_ffMosh.View.DatamoshControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="clr-namespace:YMM4_ffMosh.Setting">
+
+  <!-- 全体を上下に分けるGrid -->
+  <Grid Margin="5" Background="Transparent">
+    <Grid.RowDefinitions>
+      <!-- 上段: 設定画面 (余ったスペースをすべて使う) -->
+      <RowDefinition Height="*"/>
+      <!-- 下段: 実行ボタンエリア (必要な分だけの高さ) -->
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- 【上段】設定UI (SettingsBase.xaml をそのまま表示) -->
+    <!-- ※SettingsBase側にScrollViewerを入れているので、狭くても自動でスクロールします -->
+    <settings:SettingsBase Grid.Row="0" Margin="0,0,0,10" />
+
+    <!-- 【下段】実行ボタンとステータス表示 (常に一番下に固定表示される) -->
+    <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <StackPanel>
+
+        <Button x:Name="ExecuteButton"
+                Content="▶ データモッシュを実行"
+                Command="{Binding ExecuteCommand}"
+                Padding="10"
+                Margin="0,0,0,10"
+                FontWeight="Bold"
+                FontSize="14"
+                Cursor="Hand"/>
+
+        <TextBlock Text="{Binding StatusMessage}"
+                   Foreground="DarkGray"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Center"
+                   FontSize="11"/>
+      </StackPanel>
+    </Border>
+
+  </Grid>
+</UserControl>

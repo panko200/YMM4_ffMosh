@@ -1,0 +1,10 @@
+<UserControl x:Class="YMM4_ffMosh.Setting.DatamoshSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="clr-namespace:YMM4_ffMosh.Setting">
+    <StackPanel>
+        <Expander Header="ffMosh設定" IsExpanded="True">
+            <settings:SettingsBase/>
+        </Expander>
+    </StackPanel>
+</UserControl>
